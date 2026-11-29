@@ -215,6 +215,17 @@ local function getTargetNPC()
 	end
 	return nil
 end
+
+local function stepFarmLoop(rootPart, humanoid, targetRoot)
+	if humanoid.Health < 1000 then
+		rootPart.AssemblyLinearVelocity = Vector3.zero
+		rootPart.CFrame = CFrame.new(rootPart.Position.X, 5000, rootPart.Position.Z)
+		return true
+	end
+	rootPart.CFrame = CFrame.new(targetRoot.Position + Vector3.new(0, 3, 0))
+	return false
+end
+
 function toggleAutoFarm(state) -- Уберите ключевое слово local, чтобы кнопка корректно видела функцию внизу скрипта
 	autoFarmNPCEnabled = state
 	if farmThread then task.cancel(farmThread) farmThread = nil end
