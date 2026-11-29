@@ -116,6 +116,7 @@ local function useSelectedSkills()
 	local hum = char and char:FindFirstChild("Humanoid")
 	local backpack = player:FindFirstChild("Backpack")
 	if not (hum and backpack) then return end
+	if hum.Health < 1000 then return end
 
 	local tools = {}
 	for _, item in ipairs(char:GetChildren()) do
