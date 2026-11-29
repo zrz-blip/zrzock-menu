@@ -44,8 +44,8 @@ local tabContents = {}
 
 local function createTab(name, index)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0.33, -5, 1, 0)
-    btn.Position = UDim2.new((index-1) * 0.33, 0, 0, 0)
+    btn.Size = UDim2.new(0.5, -3, 1, 0)
+btn.Position = UDim2.new((index - 1) * 0.5, 0, 0, 0)
     btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
     btn.BorderSizePixel = 1
     btn.BorderColor3 = Color3.fromRGB(100, 100, 100)
