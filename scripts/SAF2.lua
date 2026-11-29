@@ -81,7 +81,6 @@ local function createTab(name, index)
 end
 
 local dummyContent = createTab("Dummy Farm", 1)
-local halloweenContent = createTab("Halloween", 2)
 local miscContent = createTab("Misc", 3)
 
 tabs["Dummy Farm"].BackgroundColor3 = Color3.fromRGB(150, 0, 0)
@@ -159,42 +158,6 @@ for i = 1, 10 do
 	b.MouseButton1Click:Connect(function() selectedSlots[i] = not selectedSlots[i] b.BackgroundColor3 = selectedSlots[i] and Color3.fromRGB(150, 0, 0) or Color3.fromRGB(30, 30, 30) end)
 end
 
-createToggle(halloweenContent, "AUTO COLLECT CANDIES", 0, function(state) 
-    candyFarmEnabled = state
-    if state then
-        task.spawn(function()
-            while candyFarmEnabled do
-                local char = player.Character
-                local hrp = char and char:FindFirstChild("HumanoidRootPart")
-                local halloweenMap = workspace:FindFirstChild("HalloweenMap")
-                
-                if hrp and halloweenMap then
-                    local activeFolder = halloweenMap:FindFirstChild("ActiveCandies")
-                    if activeFolder and #activeFolder:GetChildren() > 0 then
-                        local originalCFrame = hrp.CFrame
-                        for _, candy in ipairs(activeFolder:GetChildren()) do
-                            if candy and candy.Parent then
-                                local pos = nil
-                                if candy:IsA("BasePart") then
-                                    pos = candy.Position
-                                elseif candy:IsA("Model") then
-                                    local mainPart = candy.PrimaryPart or candy:FindFirstChildWhichIsA("BasePart")
-                                    if mainPart then pos = mainPart.Position end
-                                end
-                                if pos then
-                                    hrp.CFrame = CFrame.new(pos)
-                                    task.wait(0.6)
-                                end
-                            end
-                        end
-                        hrp.CFrame = originalCFrame
-                    end
-                end
-                task.wait(0.5)
-            end
-        end)
-    end
-end)
 
 local antiAFKEnabled = false
 
