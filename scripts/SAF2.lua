@@ -81,8 +81,7 @@ local function createTab(name, index)
 end
 
 local dummyContent = createTab("Dummy Farm", 1)
-local miscContent = createTab("Misc", 3)
-
+local miscContent = createTab("Misc", 2)
 tabs["Dummy Farm"].BackgroundColor3 = Color3.fromRGB(150, 0, 0)
 tabs["Dummy Farm"].TextColor3 = Color3.fromRGB(255, 255, 255)
 dummyContent.Visible = true
