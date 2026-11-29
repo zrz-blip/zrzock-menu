@@ -226,7 +226,7 @@ local function stepFarmLoop(rootPart, humanoid, targetRoot)
 	return false
 end
 
-function toggleAutoFarm(state) -- Уберите ключевое слово local, чтобы кнопка корректно видела функцию внизу скрипта
+function toggleAutoFarm(state)
 	autoFarmNPCEnabled = state
 	if farmThread then task.cancel(farmThread) farmThread = nil end
 	if not state then return end
@@ -235,13 +235,13 @@ function toggleAutoFarm(state) -- Уберите ключевое слово loc
 		while autoFarmNPCEnabled do
 			local char = player.Character
 			local hrp = char and char:FindFirstChild("HumanoidRootPart")
-			if hrp then
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hrp and hum and hum.Health > 0 then
 				local target = getTargetNPC()
-				if target then
-					hrp.CFrame = CFrame.new(target.Position + Vector3.new(0, 3, 0))
+				if target and not stepFarmLoop(hrp, hum, target) then
 					VirtualUser:CaptureController()
 					VirtualUser:ClickButton1(Vector2.new(500, 500))
-				else
+				elseif not target and hum.Health >= 1000 then
 					loadMapZones(hrp)
 				end
 			end
