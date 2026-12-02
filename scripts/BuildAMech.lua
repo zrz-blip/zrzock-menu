@@ -85,6 +85,7 @@ local S = {
 	triggerbot = false,
 	trigDelay = 0.08,
 	trigTouch = true,
+	trigMeleeRange = 8,
 
 	hitbox = false,
 	hbSize = 10,
@@ -598,20 +599,13 @@ end)
 local aimParams = RaycastParams.new()
 aimParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function aimPart(m)
-	if S.aimPart == "Torso" then
-		return m:FindFirstChild("UpperTorso") or m:FindFirstChild("Torso") or rootOf(m)
-	end
-	return m:FindFirstChild(S.aimPart) or rootOf(m)
-end
-
 local function pickTarget(cam)
 	local center = UserInputService:GetMouseLocation()
 	local best, bestScore, bestPos
 	eachTarget(aimKinds(), function(t)
-		local part = aimPart(t.model)
-		if not part then return end
-		local pos = part.Position + part.AssemblyLinearVelocity * S.aimPred
+		local dist = (t.root.Position - cam.CFrame.Position).Magnitude
+		if S.triggerbot and dist > S.trigMeleeRange then return end
+		local pos = t.root.Position + t.root.AssemblyLinearVelocity * S.aimPred
 		local d3 = (cam.CFrame.Position - pos).Magnitude
 		if d3 > S.aimMaxDist then return end
 		local sp, on = cam:WorldToViewportPoint(pos)
@@ -1290,7 +1284,7 @@ logo.TextXAlignment = Enum.TextXAlignment.Left
 logo.Parent = side
 
 local tabs = {"Main", "Combat", "PvP", "Tycoon", "ESP", "Extras", "Credits"}
-local tabBtn, page = {}, {}
+local tabBtn, pg = {}, {}
 
 for i, name in ipairs(tabs) do
 	local b = Instance.new("TextButton")
@@ -1320,7 +1314,7 @@ for i, name in ipairs(tabs) do
 	sf.Parent = frame
 
 	tabBtn[name] = b
-	page[name] = sf
+	pg[name] = sf
 
 	b.MouseButton1Click:Connect(function()
 		for _, n in ipairs(tabs) do
@@ -1328,7 +1322,7 @@ for i, name in ipairs(tabs) do
 			tabBtn[n].BackgroundColor3 = sel and Color3.fromRGB(62, 44, 33) or Color3.fromRGB(30, 20, 15)
 			tabBtn[n].BackgroundTransparency = sel and 0.1 or 0.5
 			tabBtn[n].TextColor3 = sel and Color3.fromRGB(255, 220, 180) or Color3.fromRGB(170, 150, 140)
-			page[n].Visible = sel
+			pg[n].Visible = sel
 		end
 	end)
 end
@@ -1702,7 +1696,7 @@ local function dropdown(p, text, options, key, y, cb)
 	return y + 34, api
 end
 
-local m = page["Main"]
+local m = pg["Main"]
 local y = 5
 y = section(m, "COLLECTORS", y)
 y = toggle(m, "KEY COLLECTOR (teleport)", "keyCollect", y)
@@ -1731,7 +1725,7 @@ y = button(m, "RESCAN WEAPON STANDS", y, function(b)
 end)
 m.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local c = page["Combat"]
+local c = pg["Combat"]
 y = 5
 y = section(c, "KILL AURA", y)
 y = toggle(c, "ENABLE KILL AURA", "killAura", y)
@@ -1756,7 +1750,7 @@ y = slider(c, "Search Range", 50, 2000, 400, "farmRange", y)
 y = slider(c, "Stand Distance", 2, 20, 6, "farmStand", y)
 c.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local pv = page["PvP"]
+local pv = pg["PvP"]
 y = 5
 y = section(pv, "AIMBOT", y)
 y = toggle(pv, "AIMBOT (hold RMB)", "aimbot", y)
@@ -1771,6 +1765,7 @@ y = section(pv, "TRIGGERBOT", y)
 y = toggle(pv, "TRIGGERBOT", "triggerbot", y)
 y = toggle(pv, "TOUCH DAMAGE (real hit)", "trigTouch", y)
 y = slider(pv, "Trigger Delay", 0.03, 0.5, 0.08, "trigDelay", y)
+y = slider(pv, "Melee Range", 3, 20, 8, "trigMeleeRange", y)
 y = section(pv, "AIM TARGETS", y)
 y = toggle(pv, "PLAYERS", "aimPlayers", y)
 y = toggle(pv, "ZOMBIES", "aimZombies", y)
@@ -1783,7 +1778,7 @@ y = toggle(pv, "HB ZOMBIES", "hbZombies", y)
 y = toggle(pv, "HB CLONES", "hbClones", y)
 pv.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local ty = page["Tycoon"]
+local ty = pg["Tycoon"]
 y = 5
 y = section(ty, "PROTECTION", y)
 y = toggle(ty, "SAFE MODE (no void teleports)", "safeMode", y)
@@ -1823,7 +1818,7 @@ y = button(ty, "LIST WEAPON STANDS", y, function()
 end)
 ty.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local e = page["ESP"]
+local e = pg["ESP"]
 y = 5
 y = section(e, "HIGHLIGHTS (cap 30)", y)
 y = toggle(e, "ZOMBIE ESP", "espZombie", y)
@@ -1833,7 +1828,7 @@ y = toggle(e, "NAME / HP / DISTANCE", "espLabels", y)
 y = slider(e, "ESP Range", 50, 3000, 500, "espRange", y)
 e.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local ex = page["Extras"]
+local ex = pg["Extras"]
 y = 5
 y = section(ex, "MOVEMENT", y)
 y = slider(ex, "WalkSpeed", 16, 300, 100, "speedValue", y)
@@ -1895,7 +1890,7 @@ y = button(ex, "STOP EVERYTHING", y, function()
 end, Color3.fromRGB(150, 40, 40))
 ex.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 
-local cr = page["Credits"]
+local cr = pg["Credits"]
 y = 10
 y = section(cr, "ZRZOCKS HUB", y)
 y = label(cr, "Creator: zrzock", y, Color3.fromRGB(255, 220, 180))
